@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Daily Habit Tracker",
+    "slug": "daily-habit-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "dailyhabittracker",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dailyhabittracker.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#3B82F6"
+      },
+      "package": "com.dailyhabittracker.app"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
