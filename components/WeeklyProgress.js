@@ -1,13 +1,13 @@
 /**
  * WeeklyProgress Component
- * Displays 7-day progress chart for a habit
+ * Displays 7-day progress chart for a habit with premium styling
  */
 
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { COLORS, CONFIG, STATUS } from '../constants/colors';
 import { useHabitStore } from '../services/store';
 import { getLastNDays } from '../utils/dateUtils';
-import { COLORS, STATUS, CONFIG } from '../constants/colors';
 
 export default function WeeklyProgress({ habitId, habitColor }) {
   const { getWeeklyLogs } = useHabitStore();
@@ -38,18 +38,18 @@ export default function WeeklyProgress({ habitId, habitColor }) {
 
   const getBarColor = (status) => {
     if (status === STATUS.DONE) {
-      return habitColor || COLORS.light.success;
+      return habitColor || COLORS.primary;
     }
     if (status === STATUS.MISSED) {
-      return COLORS.light.inactive;
+      return COLORS.textTertiary;
     }
-    return COLORS.light.border;
+    return COLORS.border;
   };
 
   const getBarHeight = (status) => {
-    if (status === STATUS.DONE) return 60;
-    if (status === STATUS.MISSED) return 40;
-    return 20;
+    if (status === STATUS.DONE) return 50;
+    if (status === STATUS.MISSED) return 30; // Shorter for missed
+    return 8; // Small dot/bar for empty
   };
 
   return (
@@ -65,26 +65,14 @@ export default function WeeklyProgress({ habitId, habitColor }) {
                   {
                     backgroundColor: getBarColor(day.status),
                     height: getBarHeight(day.status),
+                    opacity: day.status ? 1 : 0.4,
                   },
                 ]}
               />
             </View>
             <Text style={styles.dayLabel}>{day.dayName}</Text>
-            <Text style={styles.dateLabel}>{day.dayNumber}</Text>
           </View>
         ))}
-      </View>
-      
-      {/* Legend */}
-      <View style={styles.legend}>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: habitColor || COLORS.light.success }]} />
-          <Text style={styles.legendText}>Completed</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: COLORS.light.inactive }]} />
-          <Text style={styles.legendText}>Missed</Text>
-        </View>
       </View>
     </View>
   );
@@ -92,72 +80,51 @@ export default function WeeklyProgress({ habitId, habitColor }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.light.card,
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: COLORS.card,
+    borderRadius: 18,
+    padding: 20,
     marginTop: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   title: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
-    color: COLORS.light.text,
-    marginBottom: 16,
+    color: COLORS.textSecondary,
+    marginBottom: 20,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   chartContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    height: 100,
-    marginBottom: 16,
+    height: 80,
+    marginBottom: 8,
   },
   dayColumn: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   barContainer: {
-    height: 80,
+    height: 60,
     justifyContent: 'flex-end',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   bar: {
-    width: 24,
-    borderRadius: 4,
-    minHeight: 20,
+    width: 12,
+    borderRadius: 6,
+    minHeight: 8,
   },
   dayLabel: {
     fontSize: 12,
-    color: COLORS.light.textSecondary,
-    marginTop: 4,
+    color: COLORS.textSecondary,
     fontWeight: '500',
-  },
-  dateLabel: {
-    fontSize: 10,
-    color: COLORS.light.inactive,
-    marginTop: 2,
-  },
-  legend: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 20,
-    marginTop: 8,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  legendDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  legendText: {
-    fontSize: 12,
-    color: COLORS.light.textSecondary,
   },
 });

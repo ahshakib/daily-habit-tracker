@@ -1,18 +1,20 @@
 /**
  * HabitCard Component
- * Displays individual habit with check-in functionality
+ * Displays individual habit with premium styling
  */
 
-import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { COLORS, GRADIENTS, STATUS } from '../constants/colors';
 import { useHabitStore } from '../services/store';
 import { getTodayDate } from '../utils/dateUtils';
-import { COLORS, STATUS } from '../constants/colors';
 
 export default function HabitCard({ habit, onEdit }) {
   const { logHabit, clearHabitLog, getHabitStatus, getStreakInfo } = useHabitStore();
   const [status, setStatus] = useState(null);
   const [streakInfo, setStreakInfo] = useState({ currentStreak: 0, bestStreak: 0 });
+  const scaleValue = useRef(new Animated.Value(1)).current;
   const today = getTodayDate();
 
   useEffect(() => {
@@ -30,17 +32,31 @@ export default function HabitCard({ habit, onEdit }) {
     setStreakInfo(info);
   };
 
-  const handleCheckIn = async (newStatus) => {
+  const onPressIn = () => {
+    Animated.spring(scaleValue, {
+      toValue: 0.98,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const onPressOut = () => {
+    Animated.spring(scaleValue, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handleCheckIn = async () => {
     try {
-      if (status === newStatus) {
+      if (status === STATUS.DONE) {
         // User clicked same status - confirm removal
         Alert.alert(
-          'Remove Check-in',
-          'Do you want to remove this check-in?',
+          'Undo Completion',
+          'Mark this habit as incomplete?',
           [
             { text: 'Cancel', style: 'cancel' },
             {
-              text: 'Remove',
+              text: 'Undo',
               style: 'destructive',
               onPress: async () => {
                 await clearHabitLog(habit.id, today);
@@ -51,9 +67,10 @@ export default function HabitCard({ habit, onEdit }) {
           ]
         );
       } else {
-        // Log new status
-        await logHabit(habit.id, today, newStatus);
-        setStatus(newStatus);
+        // Mark as done
+        // Play success animation/haptic here if added
+        await logHabit(habit.id, today, STATUS.DONE);
+        setStatus(STATUS.DONE);
         setTimeout(loadStreak, 100);
       }
     } catch (error) {
@@ -62,143 +79,135 @@ export default function HabitCard({ habit, onEdit }) {
   };
 
   return (
-    <TouchableOpacity
-      style={[
-        styles.card,
-        { borderLeftColor: habit.color || COLORS.habitColors[0] }
-      ]}
-      onLongPress={onEdit}
-      activeOpacity={0.7}
-    >
-      {/* Habit Info */}
-      <View style={styles.habitInfo}>
-        {habit.emoji && <Text style={styles.emoji}>{habit.emoji}</Text>}
-        <View style={styles.habitDetails}>
-          <Text style={styles.habitName} numberOfLines={1}>
-            {habit.name}
-          </Text>
-          {streakInfo.currentStreak > 0 && (
-            <Text style={styles.streakText}>
-              🔥 {streakInfo.currentStreak} day{streakInfo.currentStreak !== 1 ? 's' : ''}
-              {streakInfo.bestStreak > streakInfo.currentStreak &&
-                ` • Best: ${streakInfo.bestStreak}`}
+    <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+      <TouchableOpacity
+        style={styles.card}
+        onLongPress={onEdit}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        activeOpacity={1}
+      >
+        <View style={styles.contentContainer}>
+          {/* Emoji Container */}
+          <View style={[styles.emojiContainer, { backgroundColor: `${habit.color}15` }]}>
+             <Text style={styles.emoji}>{habit.emoji || '✨'}</Text>
+          </View>
+
+          {/* Text Content */}
+          <View style={styles.textContainer}>
+            <Text style={styles.habitName} numberOfLines={1}>
+              {habit.name}
             </Text>
-          )}
+            {streakInfo.currentStreak > 0 ? (
+              <Text style={styles.streakText}>
+                🔥 {streakInfo.currentStreak} day streak
+              </Text>
+            ) : (
+              <Text style={styles.subtitleText}>Start your streak today</Text>
+            )}
+          </View>
+
+          {/* Check Button */}
+          <TouchableOpacity
+            style={styles.checkButtonContainer}
+            onPress={handleCheckIn}
+            activeOpacity={0.8}
+          >
+            {status === STATUS.DONE ? (
+              <LinearGradient
+                colors={GRADIENTS.primary}
+                style={styles.checkButton}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Text style={styles.checkIcon}>✓</Text>
+              </LinearGradient>
+            ) : (
+              <View style={[styles.checkButton, styles.checkButtonInactive]}>
+                <View style={styles.checkButtonInner} />
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
-      </View>
-
-      {/* Check-in Buttons */}
-      <View style={styles.checkButtons}>
-        <TouchableOpacity
-          style={[
-            styles.checkButton,
-            styles.doneButton,
-            status === STATUS.DONE && styles.doneButtonActive,
-          ]}
-          onPress={() => handleCheckIn(STATUS.DONE)}
-          activeOpacity={0.7}
-        >
-          <Text style={[
-            styles.buttonText,
-            status === STATUS.DONE && styles.buttonTextActive
-          ]}>
-            ✓
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.checkButton,
-            styles.missedButton,
-            status === STATUS.MISSED && styles.missedButtonActive,
-          ]}
-          onPress={() => handleCheckIn(STATUS.MISSED)}
-          activeOpacity={0.7}
-        >
-          <Text style={[
-            styles.buttonText,
-            status === STATUS.MISSED && styles.buttonTextActive
-          ]}>
-            ✕
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.light.card,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderLeftWidth: 4,
+    backgroundColor: COLORS.card,
+    borderRadius: 18,
+    marginBottom: 16,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.02)',
   },
-  habitInfo: {
-    flex: 1,
+  contentContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 12,
+    padding: 16,
   },
-  emoji: {
-    fontSize: 32,
-    marginRight: 12,
-  },
-  habitDetails: {
-    flex: 1,
-  },
-  habitName: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.light.text,
-    marginBottom: 4,
-  },
-  streakText: {
-    fontSize: 14,
-    color: COLORS.light.textSecondary,
-  },
-  checkButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  checkButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  emojiContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 16,
+  },
+  emoji: {
+    fontSize: 24,
+  },
+  textContainer: {
+    flex: 1,
+    marginRight: 12,
+  },
+  habitName: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+    letterSpacing: -0.3,
+  },
+  streakText: {
+    fontSize: 13,
+    color: COLORS.warning, // Fire color for streak
+    fontWeight: '500',
+  },
+  subtitleText: {
+    fontSize: 13,
+    color: COLORS.textTertiary,
+  },
+  checkButtonContainer: {
+    width: 42,
+    height: 42,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkButtonInactive: {
     borderWidth: 2,
+    borderColor: COLORS.border,
+    backgroundColor: 'transparent',
   },
-  doneButton: {
-    borderColor: COLORS.light.success,
-    backgroundColor: '#F0FDF4',
+  checkButtonInner: {
+    width: 0,
+    height: 0,
   },
-  doneButtonActive: {
-    backgroundColor: COLORS.light.success,
-  },
-  missedButton: {
-    borderColor: COLORS.light.border,
-    backgroundColor: COLORS.light.surface,
-  },
-  missedButtonActive: {
-    backgroundColor: COLORS.light.inactive,
-    borderColor: COLORS.light.inactive,
-  },
-  buttonText: {
-    fontSize: 20,
+  checkIcon: {
+    color: 'white',
+    fontSize: 16,
     fontWeight: 'bold',
-    color: COLORS.light.textSecondary,
-  },
-  buttonTextActive: {
-    color: '#FFFFFF',
   },
 });

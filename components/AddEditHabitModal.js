@@ -1,22 +1,23 @@
 /**
  * AddEditHabitModal Component
- * Modal for creating and editing habits
+ * Modal for creating and editing habits with premium design
  */
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Modal,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
+    Alert,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
-import { COLORS, EMOJIS, CONFIG } from '../constants/colors';
+import { COLORS, CONFIG, EMOJIS, GRADIENTS } from '../constants/colors';
+import GradientButton from './GradientButton';
 
 export default function AddEditHabitModal({ 
   visible, 
@@ -26,7 +27,7 @@ export default function AddEditHabitModal({
   onDelete 
 }) {
   const [name, setName] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState('');
+  const [selectedEmoji, setSelectedEmoji] = useState('✨');
   const [selectedColor, setSelectedColor] = useState(COLORS.habitColors[0]);
   const [errors, setErrors] = useState({});
 
@@ -34,7 +35,7 @@ export default function AddEditHabitModal({
     if (visible) {
       if (habit) {
         setName(habit.name || '');
-        setSelectedEmoji(habit.emoji || '');
+        setSelectedEmoji(habit.emoji || '✨');
         setSelectedColor(habit.color || COLORS.habitColors[0]);
       } else {
         resetForm();
@@ -45,7 +46,7 @@ export default function AddEditHabitModal({
 
   const resetForm = () => {
     setName('');
-    setSelectedEmoji('');
+    setSelectedEmoji('✨');
     setSelectedColor(COLORS.habitColors[0]);
     setErrors({});
   };
@@ -73,11 +74,9 @@ export default function AddEditHabitModal({
     onSave({
       id: habit?.id,
       name: name.trim(),
-      emoji: selectedEmoji || null,
+      emoji: selectedEmoji,
       color: selectedColor,
     });
-
-    handleClose();
   };
 
   const handleDelete = () => {
@@ -91,7 +90,7 @@ export default function AddEditHabitModal({
           style: 'destructive',
           onPress: () => {
             onDelete(habit.id);
-            handleClose();
+            onClose(); // Close modal after delete
           },
         },
       ]
@@ -110,127 +109,119 @@ export default function AddEditHabitModal({
       transparent={true}
       onRequestClose={handleClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.modalOverlay}
-      >
+      <View style={styles.modalOverlay}>
         <TouchableOpacity
           style={styles.backdrop}
           activeOpacity={1}
           onPress={handleClose}
         />
         
-        <View style={styles.modalContent}>
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>
-              {habit ? 'Edit Habit' : 'New Habit'}
-            </Text>
-            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-              <Text style={styles.closeButtonText}>✕</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView 
-            showsVerticalScrollIndicator={false}
-            style={styles.scrollView}
-          >
-            {/* Habit Name Input */}
-            <View style={styles.section}>
-              <Text style={styles.label}>
-                Habit Name <Text style={styles.required}>*</Text>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardView}
+        >
+          <View style={styles.modalContent}>
+            {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.title}>
+                {habit ? 'Edit Habit' : 'New Habit'}
               </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  errors.name && styles.inputError
-                ]}
-                placeholder="e.g., Drink Water, Read, Exercise"
-                placeholderTextColor={COLORS.light.inactive}
-                value={name}
-                onChangeText={(text) => {
-                  setName(text);
-                  if (errors.name) {
-                    setErrors({ ...errors, name: null });
-                  }
-                }}
-                maxLength={CONFIG.MAX_HABIT_NAME_LENGTH}
-                autoFocus={!habit}
-              />
-              {errors.name && (
-                <Text style={styles.errorText}>{errors.name}</Text>
-              )}
-              <Text style={styles.characterCount}>
-                {name.length}/{CONFIG.MAX_HABIT_NAME_LENGTH}
-              </Text>
-            </View>
-
-            {/* Emoji Picker */}
-            <View style={styles.section}>
-              <Text style={styles.label}>Emoji (Optional)</Text>
-              <View style={styles.emojiGrid}>
-                {EMOJIS.map((emoji, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={[
-                      styles.emojiButton,
-                      selectedEmoji === emoji && styles.emojiButtonSelected,
-                    ]}
-                    onPress={() => setSelectedEmoji(emoji)}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.emojiText}>{emoji}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            {/* Color Picker */}
-            <View style={styles.section}>
-              <Text style={styles.label}>Color</Text>
-              <View style={styles.colorGrid}>
-                {COLORS.habitColors.map((color, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={[
-                      styles.colorButton,
-                      { backgroundColor: color },
-                      selectedColor === color && styles.colorButtonSelected,
-                    ]}
-                    onPress={() => setSelectedColor(color)}
-                    activeOpacity={0.7}
-                  />
-                ))}
-              </View>
-            </View>
-          </ScrollView>
-
-          {/* Footer Buttons */}
-          <View style={styles.footer}>
-            {habit && (
-              <TouchableOpacity 
-                style={styles.deleteButton} 
-                onPress={handleDelete}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.deleteButtonText}>Delete</Text>
+              <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+                <Text style={styles.closeButtonText}>✕</Text>
               </TouchableOpacity>
-            )}
-            <TouchableOpacity 
-              style={[
-                styles.saveButton,
-                !habit && styles.saveButtonFull
-              ]} 
-              onPress={handleSave}
-              activeOpacity={0.7}
+            </View>
+
+            <ScrollView 
+              showsVerticalScrollIndicator={false}
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
             >
-              <Text style={styles.saveButtonText}>
-                {habit ? 'Save Changes' : 'Create Habit'}
-              </Text>
-            </TouchableOpacity>
+              {/* Habit Name Input */}
+              <View style={styles.section}>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    errors.name && styles.inputError,
+                    { borderColor: name ? COLORS.primary : COLORS.border }
+                  ]}
+                  placeholder="e.g., Read 30 mins"
+                  placeholderTextColor={COLORS.textTertiary}
+                  value={name}
+                  onChangeText={(text) => {
+                    setName(text);
+                    if (errors.name) setErrors({ ...errors, name: null });
+                  }}
+                  maxLength={CONFIG.MAX_HABIT_NAME_LENGTH}
+                  autoFocus={!habit}
+                />
+                {errors.name && (
+                  <Text style={styles.errorText}>{errors.name}</Text>
+                )}
+              </View>
+
+              {/* Emoji Picker */}
+              <View style={styles.section}>
+                <Text style={styles.label}>Icon</Text>
+                <View style={styles.emojiGrid}>
+                  {EMOJIS.map((emoji, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={[
+                        styles.emojiButton,
+                        selectedEmoji === emoji && styles.emojiButtonSelected,
+                      ]}
+                      onPress={() => setSelectedEmoji(emoji)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={styles.emojiText}>{emoji}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              {/* Color Picker */}
+              <View style={styles.section}>
+                <Text style={styles.label}>Color</Text>
+                <View style={styles.colorGrid}>
+                  {COLORS.habitColors.map((color, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={[
+                        styles.colorButton,
+                        { backgroundColor: color },
+                        selectedColor === color && styles.colorButtonSelected,
+                      ]}
+                      onPress={() => setSelectedColor(color)}
+                      activeOpacity={0.7}
+                    />
+                  ))}
+                </View>
+              </View>
+            </ScrollView>
+
+            {/* Footer Buttons */}
+            <View style={styles.footer}>
+              {habit && (
+                <TouchableOpacity 
+                  style={styles.deleteButton} 
+                  onPress={handleDelete}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.deleteButtonText}>Delete</Text>
+                </TouchableOpacity>
+              )}
+              <View style={styles.saveButtonContainer}>
+                <GradientButton
+                  title={habit ? 'Save Changes' : 'Create Habit'}
+                  onPress={handleSave}
+                  colors={GRADIENTS.primary}
+                />
+              </View>
+            </View>
           </View>
-        </View>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -239,94 +230,100 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
+    backgroundColor: COLORS.overlay,
   },
   backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    ...StyleSheet.absoluteFillObject,
+  },
+  keyboardView: {
+    width: '100%',
   },
   modalContent: {
-    backgroundColor: COLORS.light.background,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '85%',
+    backgroundColor: COLORS.background,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '90%',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 20,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    paddingBottom: 16,
+    padding: 24,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.light.border,
+    borderBottomColor: COLORS.border,
   },
   title: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: COLORS.light.text,
+    color: COLORS.text,
   },
   closeButton: {
-    padding: 4,
+    padding: 8,
+    marginRight: -8,
   },
   closeButtonText: {
-    fontSize: 24,
-    color: COLORS.light.textSecondary,
+    fontSize: 20,
+    color: COLORS.textSecondary,
+    fontWeight: '600',
   },
   scrollView: {
-    padding: 20,
+    maxHeight: 500,
+  },
+  scrollContent: {
+    padding: 24,
   },
   section: {
-    marginBottom: 24,
+    marginBottom: 32,
   },
   label: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
-    color: COLORS.light.text,
-    marginBottom: 8,
-  },
-  required: {
-    color: COLORS.light.error,
+    color: COLORS.textSecondary,
+    marginBottom: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   input: {
-    borderWidth: 1,
-    borderColor: COLORS.light.border,
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    color: COLORS.light.text,
-    backgroundColor: COLORS.light.background,
+    borderWidth: 1.5,
+    borderRadius: 16,
+    padding: 16,
+    fontSize: 18,
+    color: COLORS.text,
+    backgroundColor: COLORS.card,
   },
   inputError: {
-    borderColor: COLORS.light.error,
+    borderColor: COLORS.error,
   },
   errorText: {
-    color: COLORS.light.error,
+    color: COLORS.error,
     fontSize: 12,
-    marginTop: 4,
-  },
-  characterCount: {
-    fontSize: 12,
-    color: COLORS.light.textSecondary,
-    textAlign: 'right',
-    marginTop: 4,
+    marginTop: 6,
+    marginLeft: 4,
   },
   emojiGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
   },
   emojiButton: {
     width: 48,
     height: 48,
-    borderRadius: 8,
-    backgroundColor: COLORS.light.surface,
+    borderRadius: 16,
+    backgroundColor: COLORS.card,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   emojiButtonSelected: {
-    borderColor: COLORS.habitColors[0],
-    backgroundColor: '#DBEAFE',
+    borderColor: COLORS.primary,
+    backgroundColor: '#F0FDF4', // Light green bg
+    transform: [{ scale: 1.05 }],
   },
   emojiText: {
     fontSize: 24,
@@ -334,52 +331,42 @@ const styles = StyleSheet.create({
   colorGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 16,
   },
   colorButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     borderWidth: 3,
     borderColor: 'transparent',
   },
   colorButtonSelected: {
-    borderColor: COLORS.light.text,
-    transform: [{ scale: 1.1 }],
+    borderColor: COLORS.text,
+    transform: [{ scale: 1.15 }],
   },
   footer: {
     flexDirection: 'row',
-    padding: 20,
+    padding: 24,
     paddingTop: 16,
-    gap: 12,
+    gap: 16,
     borderTopWidth: 1,
-    borderTopColor: COLORS.light.border,
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
   deleteButton: {
     flex: 1,
-    backgroundColor: '#FEE2E2',
-    borderRadius: 8,
-    padding: 16,
+    backgroundColor: '#FEF2F2',
+    borderRadius: 16,
     alignItems: 'center',
+    justifyContent: 'center',
+    height: 52,
   },
   deleteButtonText: {
-    color: '#DC2626',
+    color: COLORS.error,
     fontSize: 16,
     fontWeight: '600',
   },
-  saveButton: {
-    flex: 1,
-    backgroundColor: COLORS.habitColors[0],
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-  },
-  saveButtonFull: {
+  saveButtonContainer: {
     flex: 2,
-  },
-  saveButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

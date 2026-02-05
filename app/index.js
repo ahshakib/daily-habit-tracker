@@ -1,34 +1,39 @@
 /**
  * Home Screen
  * Main screen showing today's habits and check-in functionality
+ * Design: Premium & Soft
  */
 
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
-  RefreshControl,
-} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useHabitStore } from '../services/store';
-import { initDatabase } from '../services/database';
-import { formatDate, getTodayDate } from '../utils/dateUtils';
-import HabitCard from '../components/HabitCard';
+import { useEffect, useState } from 'react';
+import {
+    Platform,
+    RefreshControl,
+    StatusBar as RNStatusBar,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import AddEditHabitModal from '../components/AddEditHabitModal';
-import { COLORS } from '../constants/colors';
+import HabitCard from '../components/HabitCard';
+import { COLORS, GRADIENTS } from '../constants/colors';
+import { initDatabase } from '../services/database';
+import { useHabitStore } from '../services/store';
 
 export default function HomeScreen() {
   const { habits, loadHabits, addHabit, editHabit, removeHabit } = useHabitStore();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedHabit, setSelectedHabit] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [greeting, setGreeting] = useState('Good morning');
 
   useEffect(() => {
     initializeApp();
+    setGreeting(getTimeBasedGreeting());
   }, []);
 
   const initializeApp = async () => {
@@ -38,6 +43,13 @@ export default function HomeScreen() {
     } catch (error) {
       console.error('Error initializing app:', error);
     }
+  };
+
+  const getTimeBasedGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   };
 
   const handleRefresh = async () => {
@@ -84,14 +96,9 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Daily Habits</Text>
-          <Text style={styles.date}>{formatDate(getTodayDate())}</Text>
+          <Text style={styles.greeting}>{greeting}</Text>
+          <Text style={styles.subtitle}>Build habits, not pressure.</Text>
         </View>
-        {habits.length > 0 && (
-          <View style={styles.statsContainer}>
-            <Text style={styles.statsText}>{habits.length} habits</Text>
-          </View>
-        )}
       </View>
 
       {/* Habits List */}
@@ -103,23 +110,31 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={COLORS.habitColors[0]}
+            tintColor={COLORS.primary}
           />
         }
       >
         {habits.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🎯</Text>
-            <Text style={styles.emptyTitle}>No habits yet</Text>
+            <View style={styles.emptyIconContainer}>
+               <Text style={styles.emptyEmoji}>🌱</Text>
+            </View>
+            <Text style={styles.emptyTitle}>Start your journey</Text>
             <Text style={styles.emptyText}>
-              Create your first habit to start building consistency
+              Small steps every day lead to big changes. Create your first habit.
             </Text>
             <TouchableOpacity 
-              style={styles.emptyButton}
               onPress={handleAddHabit}
-              activeOpacity={0.7}
+              activeOpacity={0.8}
             >
-              <Text style={styles.emptyButtonText}>Create Habit</Text>
+              <LinearGradient
+                 colors={GRADIENTS.primary}
+                 style={styles.emptyButton}
+                 start={{ x: 0, y: 0 }}
+                 end={{ x: 1, y: 0 }}
+               >
+                <Text style={styles.emptyButtonText}>Create Habit</Text>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
         ) : (
@@ -136,11 +151,18 @@ export default function HomeScreen() {
       {/* Floating Action Button */}
       {habits.length > 0 && (
         <TouchableOpacity
-          style={styles.fab}
+          style={styles.fabContainer}
           onPress={handleAddHabit}
           activeOpacity={0.8}
         >
-          <Text style={styles.fabText}>+</Text>
+          <LinearGradient
+            colors={GRADIENTS.fab}
+            style={styles.fab}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Text style={styles.fabText}>+</Text>
+          </LinearGradient>
         </TouchableOpacity>
       )}
 
@@ -159,45 +181,33 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.light.surface,
+    backgroundColor: COLORS.background,
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 24,
+    paddingTop: 24,
     paddingBottom: 16,
-    backgroundColor: COLORS.light.background,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.light.border,
+    backgroundColor: COLORS.background,
   },
   greeting: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: COLORS.light.text,
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.text,
+    letterSpacing: -0.5,
+    marginBottom: 4,
   },
-  date: {
-    fontSize: 14,
-    color: COLORS.light.textSecondary,
-    marginTop: 4,
-  },
-  statsContainer: {
-    backgroundColor: COLORS.light.surface,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  statsText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.light.textSecondary,
+  subtitle: {
+    fontSize: 16,
+    color: COLORS.textSecondary,
+    fontWeight: '400',
   },
   content: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
+    padding: 24,
+    paddingTop: 16,
     paddingBottom: 100,
   },
   emptyState: {
@@ -205,53 +215,68 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 80,
   },
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#F0FDF4',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
   emptyEmoji: {
-    fontSize: 64,
-    marginBottom: 16,
+    fontSize: 40,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: COLORS.light.text,
-    marginBottom: 8,
+    fontSize: 22,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: 12,
   },
   emptyText: {
     fontSize: 16,
-    color: COLORS.light.textSecondary,
+    color: COLORS.textSecondary,
     textAlign: 'center',
-    paddingHorizontal: 40,
-    marginBottom: 24,
+    paddingHorizontal: 32,
+    marginBottom: 32,
+    lineHeight: 24,
   },
   emptyButton: {
-    backgroundColor: COLORS.habitColors[0],
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    borderRadius: 16,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
   emptyButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
   },
-  fab: {
+  fabContainer: {
     position: 'absolute',
-    bottom: 24,
+    bottom: 32,
     right: 24,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  fab: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: COLORS.habitColors[0],
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
   },
   fabText: {
     fontSize: 32,
     color: '#FFFFFF',
     fontWeight: '300',
+    marginTop: -2, 
   },
 });

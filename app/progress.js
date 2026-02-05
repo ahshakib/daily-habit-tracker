@@ -1,20 +1,22 @@
 /**
  * Progress Screen
- * Shows weekly progress charts for all habits
+ * Shows weekly progress charts for all habits with premium detailed stats
  */
 
-import React, { useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  SafeAreaView,
-} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useHabitStore } from '../services/store';
+import { useEffect } from 'react';
+import {
+    Platform,
+    StatusBar as RNStatusBar,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import WeeklyProgress from '../components/WeeklyProgress';
 import { COLORS } from '../constants/colors';
+import { useHabitStore } from '../services/store';
 
 export default function ProgressScreen() {
   const { habits, loadHabits, getStreakInfo } = useHabitStore();
@@ -30,18 +32,32 @@ export default function ProgressScreen() {
       <View key={habit.id} style={styles.habitSection}>
         <View style={styles.habitHeader}>
           <View style={styles.habitTitleContainer}>
-            {habit.emoji && <Text style={styles.habitEmoji}>{habit.emoji}</Text>}
-            <Text style={styles.habitName}>{habit.name}</Text>
+            <View style={[styles.iconContainer, { backgroundColor: `${habit.color}15` }]}>
+               <Text style={styles.habitEmoji}>{habit.emoji || '✨'}</Text>
+            </View>
+            <View>
+              <Text style={styles.habitName}>{habit.name}</Text>
+              <Text style={styles.habitConsistency}>Weekly Consistency</Text>
+            </View>
           </View>
           {streakInfo.currentStreak > 0 && (
             <View style={styles.streakBadge}>
               <Text style={styles.streakBadgeText}>
-                🔥 {streakInfo.currentStreak}
+                🔥 {streakInfo.currentStreak} day streak
               </Text>
             </View>
           )}
         </View>
         <WeeklyProgress habitId={habit.id} habitColor={habit.color} />
+        
+        {streakInfo.bestStreak > 0 && (
+          <View style={styles.statsRow}>
+             <View style={styles.statItem}>
+               <Text style={styles.statLabel}>Best Streak</Text>
+               <Text style={styles.statValue}>{streakInfo.bestStreak} days</Text>
+             </View>
+          </View>
+        )}
       </View>
     );
   };
@@ -53,7 +69,7 @@ export default function ProgressScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Progress</Text>
-        <Text style={styles.subtitle}>Track your weekly performance</Text>
+        <Text style={styles.subtitle}>Track your consistency</Text>
       </View>
 
       {/* Progress List */}
@@ -64,10 +80,12 @@ export default function ProgressScreen() {
       >
         {habits.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>📊</Text>
-            <Text style={styles.emptyTitle}>No progress to show</Text>
+            <View style={styles.emptyIconContainer}>
+               <Text style={styles.emptyEmoji}>📊</Text>
+            </View>
+            <Text style={styles.emptyTitle}>No progress yet</Text>
             <Text style={styles.emptyText}>
-              Create habits to start tracking your progress
+              Start tracking habits to see your growth here.
             </Text>
           </View>
         ) : (
@@ -81,39 +99,51 @@ export default function ProgressScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.light.surface,
+    backgroundColor: COLORS.background,
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 24,
+    paddingTop: 24,
     paddingBottom: 16,
-    backgroundColor: COLORS.light.background,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.light.border,
+    backgroundColor: COLORS.background,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: COLORS.light.text,
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.text,
+    letterSpacing: -0.5,
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: COLORS.light.textSecondary,
-    marginTop: 4,
+    fontSize: 16,
+    color: COLORS.textSecondary,
+    fontWeight: '400',
   },
   content: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
+    padding: 24,
+    paddingBottom: 40,
   },
   habitSection: {
-    marginBottom: 24,
+    marginBottom: 32,
+    backgroundColor: COLORS.card,
+    borderRadius: 24,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.02)',
   },
   habitHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
   habitTitleContainer: {
@@ -121,46 +151,98 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
+  iconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
   habitEmoji: {
     fontSize: 24,
-    marginRight: 8,
   },
   habitName: {
     fontSize: 18,
     fontWeight: '600',
-    color: COLORS.light.text,
-    flex: 1,
+    color: COLORS.text,
+    marginBottom: 2,
+  },
+  habitConsistency: {
+    fontSize: 12,
+    color: COLORS.textTertiary,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   streakBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF7ED', // Light orange
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FFEDD5',
   },
   streakBadgeText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#92400E',
+    color: '#C2410C', // Dark orange
+  },
+  statsRow: {
+    flexDirection: 'row',
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  statLabel: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  statValue: {
+    fontSize: 13,
+    color: COLORS.text,
+    fontWeight: '700',
   },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 80,
   },
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
+  },
   emptyEmoji: {
-    fontSize: 64,
-    marginBottom: 16,
+    fontSize: 40,
   },
   emptyTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: COLORS.light.text,
+    color: COLORS.text,
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 16,
-    color: COLORS.light.textSecondary,
+    color: COLORS.textSecondary,
     textAlign: 'center',
     paddingHorizontal: 40,
+    lineHeight: 24,
   },
 });

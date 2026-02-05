@@ -1,23 +1,24 @@
 /**
  * Settings Screen
- * App settings and information
+ * App settings and information with premium styling
  */
 
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  ScrollView,
-  Linking,
-} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import {
+    Alert,
+    Linking,
+    Platform,
+    StatusBar as RNStatusBar,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { COLORS } from '../constants/colors';
 import { resetAllData } from '../services/database';
 import { useHabitStore } from '../services/store';
-import { COLORS } from '../constants/colors';
 
 export default function SettingsScreen() {
   const { loadHabits, getStats } = useHabitStore();
@@ -57,7 +58,7 @@ export default function SettingsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Settings</Text>
-        <Text style={styles.subtitle}>Manage your app preferences</Text>
+        <Text style={styles.subtitle}>Manage your preferences</Text>
       </View>
 
       <ScrollView 
@@ -71,7 +72,7 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.appHeader}>
               <View style={styles.appIcon}>
-                <Text style={styles.appIconText}>🎯</Text>
+                <Text style={styles.appIconText}>✨</Text>
               </View>
               <View style={styles.appInfo}>
                 <Text style={styles.appName}>Daily Habit Tracker</Text>
@@ -102,41 +103,43 @@ export default function SettingsScreen() {
 
         {/* Actions Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>DATA</Text>
-          <TouchableOpacity
-            style={styles.dangerButton}
-            onPress={handleResetData}
-            activeOpacity={0.7}
-          >
-            <View style={styles.buttonContent}>
-              <Text style={styles.buttonIcon}>🗑️</Text>
-              <View style={styles.buttonTextContainer}>
-                <Text style={styles.dangerButtonText}>Reset All Data</Text>
-                <Text style={styles.dangerButtonSubtext}>
-                  Delete all habits and progress
-                </Text>
-              </View>
-            </View>
-          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>DATA MANAGEMENT</Text>
+          <View style={styles.card}>
+             <TouchableOpacity
+               style={styles.actionRow}
+               onPress={handleResetData}
+               activeOpacity={0.7}
+             >
+               <View style={styles.actionIconContainer}>
+                  <Text style={styles.actionIcon}>🗑️</Text>
+               </View>
+               <View style={styles.actionContent}>
+                 <Text style={styles.actionTitle}>Reset All Data</Text>
+                 <Text style={styles.actionSubtitle}>Delete all habits and history</Text>
+               </View>
+               <Text style={styles.chevron}>›</Text>
+             </TouchableOpacity>
+          </View>
         </View>
 
         {/* About Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>ABOUT</Text>
+          <Text style={styles.sectionTitle}>FEATURES</Text>
           <View style={styles.card}>
-            <Text style={styles.featureTitle}>Features</Text>
             <Text style={styles.featureItem}>✓ Offline-first architecture</Text>
-            <Text style={styles.featureItem}>✓ Daily habit tracking</Text>
-            <Text style={styles.featureItem}>✓ Streak calculation</Text>
-            <Text style={styles.featureItem}>✓ Weekly progress charts</Text>
-            <Text style={styles.featureItem}>✓ Custom colors and emojis</Text>
+            <View style={styles.divider} />
+            <Text style={styles.featureItem}>✓ Detailed stats & streaks</Text>
+            <View style={styles.divider} />
+            <Text style={styles.featureItem}>✓ Premium design system</Text>
+            <View style={styles.divider} />
+            <Text style={styles.featureItem}>✓ Beautiful charts</Text>
           </View>
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Made with ❤️ for building better habits
+            Designed for focus and clarity
           </Text>
           <Text style={styles.copyright}>
             © 2026 Daily Habit Tracker
@@ -150,31 +153,33 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.light.surface,
+    backgroundColor: COLORS.background,
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 24,
+    paddingTop: 24,
     paddingBottom: 16,
-    backgroundColor: COLORS.light.background,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.light.border,
+    backgroundColor: COLORS.background,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: COLORS.light.text,
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.text,
+    letterSpacing: -0.5,
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: COLORS.light.textSecondary,
-    marginTop: 4,
+    fontSize: 16,
+    color: COLORS.textSecondary,
+    fontWeight: '400',
   },
   content: {
     flex: 1,
   },
   contentContainer: {
-    padding: 20,
+    padding: 24,
+    paddingBottom: 40,
   },
   section: {
     marginBottom: 32,
@@ -182,19 +187,22 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.light.textSecondary,
-    letterSpacing: 1,
-    marginBottom: 12,
+    color: COLORS.textSecondary,
+    letterSpacing: 1.5,
+    marginBottom: 16,
+    textTransform: 'uppercase',
   },
   card: {
-    backgroundColor: COLORS.light.card,
-    borderRadius: 12,
+    backgroundColor: COLORS.card,
+    borderRadius: 20,
     padding: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.02)',
   },
   appHeader: {
     flexDirection: 'row',
@@ -202,111 +210,109 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   appIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 12,
-    backgroundColor: COLORS.habitColors[0],
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: '#F0FDF4', // Light green
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
   },
   appIconText: {
-    fontSize: 32,
+    fontSize: 28,
   },
   appInfo: {
     flex: 1,
   },
   appName: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.light.text,
-    marginBottom: 4,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: 2,
   },
   version: {
     fontSize: 14,
-    color: COLORS.light.textSecondary,
+    color: COLORS.textTertiary,
   },
   description: {
     fontSize: 14,
-    color: COLORS.light.textSecondary,
-    lineHeight: 20,
+    color: COLORS.textSecondary,
+    lineHeight: 22,
   },
   statRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 4,
   },
   statLabel: {
     fontSize: 16,
-    color: COLORS.light.text,
+    color: COLORS.text,
+    fontWeight: '500',
   },
   statValue: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.habitColors[0],
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.light.border,
+    backgroundColor: COLORS.border,
+    marginVertical: 12,
   },
-  dangerButton: {
-    backgroundColor: COLORS.light.card,
-    borderWidth: 2,
-    borderColor: COLORS.light.error,
-    borderRadius: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  buttonContent: {
+  actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
   },
-  buttonIcon: {
-    fontSize: 24,
-    marginRight: 12,
+  actionIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FEF2F2', // Light red
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
   },
-  buttonTextContainer: {
+  actionIcon: {
+    fontSize: 18,
+    color: COLORS.error,
+  },
+  actionContent: {
     flex: 1,
   },
-  dangerButtonText: {
-    color: COLORS.light.error,
+  actionTitle: {
     fontSize: 16,
     fontWeight: '600',
+    color: COLORS.error,
     marginBottom: 2,
   },
-  dangerButtonSubtext: {
-    color: COLORS.light.textSecondary,
+  actionSubtitle: {
     fontSize: 12,
+    color: COLORS.textTertiary,
   },
-  featureTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.light.text,
-    marginBottom: 12,
+  chevron: {
+    fontSize: 24,
+    color: COLORS.textTertiary,
+    fontWeight: '300',
   },
   featureItem: {
-    fontSize: 14,
-    color: COLORS.light.textSecondary,
-    lineHeight: 24,
+    fontSize: 15,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
   },
   footer: {
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 8,
     marginBottom: 20,
   },
   footerText: {
     fontSize: 14,
-    color: COLORS.light.inactive,
-    marginBottom: 8,
+    color: COLORS.textTertiary,
+    marginBottom: 6,
   },
   copyright: {
     fontSize: 12,
-    color: COLORS.light.inactive,
+    color: COLORS.textTertiary,
+    opacity: 0.7,
   },
 });
