@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Slot, useRouter, usePathname } from 'expo-router';
 import { COLORS } from '../constants/colors';
 
@@ -23,7 +24,7 @@ export default function Layout() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {/* Main Content */}
       <View style={styles.content}>
         <Slot />
@@ -56,7 +57,7 @@ export default function Layout() {
           );
         })}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

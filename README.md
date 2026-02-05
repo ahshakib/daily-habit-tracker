@@ -11,30 +11,35 @@ A clean, modern, offline-first React Native habit tracker built with Expo SDK 54
 ## ✨ Features
 
 ### 🎯 Habit Management
+
 - Create, edit, and delete habits
 - Customize with emojis (30+ options)
 - Choose from 8 vibrant colors
 - Long-press to edit
 
 ### ✅ Daily Check-ins
+
 - Mark habits as completed ✓ or missed ✕
 - One check-in per habit per day
 - Visual feedback with color coding
 - Tap to remove check-ins
 
 ### 🔥 Streak Tracking
+
 - Real-time current streak calculation
 - Best (longest) streak tracking
 - Motivational streak badges
 - Reset on missed days
 
 ### 📊 Progress Visualization
+
 - 7-day activity bar charts
 - Color-coded status (green/gray)
 - Weekly overview for all habits
 - Streak badges on progress view
 
 ### 💾 Offline-First
+
 - SQLite local database
 - Works without internet
 - Instant app performance
@@ -44,32 +49,35 @@ A clean, modern, offline-first React Native habit tracker built with Expo SDK 54
 
 ## 🛠 Tech Stack
 
-| Technology | Purpose |
-|------------|---------|
-| **Expo SDK 54** | Framework & tooling |
-| **React Native 0.76.5** | Cross-platform UI |
-| **Expo Router 5** | File-based routing |
-| **Expo SQLite 16** | Local database |
-| **Zustand 5** | State management |
-| **JavaScript** | Programming language |
+| Technology              | Purpose              |
+| ----------------------- | -------------------- |
+| **Expo SDK 54**         | Framework & tooling  |
+| **React Native 0.76.5** | Cross-platform UI    |
+| **Expo Router 5**       | File-based routing   |
+| **Expo SQLite 16**      | Local database       |
+| **Zustand 5**           | State management     |
+| **JavaScript**          | Programming language |
 
 ---
 
 ## 📦 Installation & Setup
 
 ### Prerequisites
+
 ```bash
 node --version    # v18+ required
 npm --version     # v9+ required
 ```
 
 ### Step 1: Install Dependencies
+
 ```bash
 cd daily-habit-tracker
 npm install
 ```
 
 ### Step 2: Start Development Server
+
 ```bash
 npm start
 ```
@@ -77,11 +85,13 @@ npm start
 ### Step 3: Run on Device
 
 #### Option A: Physical Device
+
 1. Install **Expo Go** app from App Store/Play Store
 2. Scan QR code from terminal
 3. App will load automatically
 
 #### Option B: Emulator
+
 ```bash
 npm run android    # Android Studio emulator
 npm run ios        # Xcode simulator (macOS only)
@@ -99,19 +109,21 @@ daily-habit-tracker/
 │   ├── progress.js          # Progress charts screen
 │   └── settings.js          # Settings & info screen
 ├── components/              # Reusable UI components
+│   ├── AddEditHabitModal.js # Habit creation/edit modal
 │   ├── HabitCard.js         # Daily habit check-in card
-│   ├── WeeklyProgress.js    # 7-day progress chart
-│   └── AddEditHabitModal.js # Habit creation/edit modal
+│   └── WeeklyProgress.js    # 7-day progress chart
+├── constants/               # App constants
+│   └── colors.js            # Color palette & emojis
 ├── services/                # Business logic layer
 │   ├── database.js          # SQLite operations
 │   └── store.js             # Zustand state management
 ├── utils/                   # Helper functions
 │   └── dateUtils.js         # Date formatting utilities
-├── constants/               # App constants
-│   └── colors.js            # Color palette & emojis
 ├── app.json                 # Expo configuration
+├── babel.config.js          # Babel configuration
 ├── package.json             # Dependencies
-└── babel.config.js          # Babel configuration
+├── QUICKSTART.md            # Quick start guide
+└── README.md                # Project documentation
 ```
 
 ---
@@ -119,6 +131,7 @@ daily-habit-tracker/
 ## 🗄 Database Schema
 
 ### `habits` Table
+
 ```sql
 CREATE TABLE habits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -130,6 +143,7 @@ CREATE TABLE habits (
 ```
 
 ### `habit_logs` Table
+
 ```sql
 CREATE TABLE habit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,6 +156,7 @@ CREATE TABLE habit_logs (
 ```
 
 ### Indexes (Performance)
+
 ```sql
 CREATE INDEX idx_habit_logs_habitId ON habit_logs(habitId);
 CREATE INDEX idx_habit_logs_date ON habit_logs(date);
@@ -152,6 +167,7 @@ CREATE INDEX idx_habit_logs_date ON habit_logs(date);
 ## 🎯 Usage Guide
 
 ### Creating a Habit
+
 1. Tap the **+** button on home screen
 2. Enter habit name (required, max 50 chars)
 3. Select emoji (optional)
@@ -159,12 +175,14 @@ CREATE INDEX idx_habit_logs_date ON habit_logs(date);
 5. Tap **Create Habit**
 
 ### Daily Check-in
+
 1. View today's habits on home screen
 2. Tap **✓** to mark completed
 3. Tap **✕** to mark missed
 4. Tap same button again to remove check-in
 
 ### Viewing Progress
+
 1. Navigate to **Progress** tab
 2. See 7-day charts for all habits
 3. Green bars = completed
@@ -172,6 +190,7 @@ CREATE INDEX idx_habit_logs_date ON habit_logs(date);
 5. Empty spaces = no check-in
 
 ### Editing Habits
+
 1. Long-press habit card on home screen
 2. Modify name, emoji, or color
 3. Tap **Save Changes**
@@ -182,6 +201,7 @@ CREATE INDEX idx_habit_logs_date ON habit_logs(date);
 ## 🧠 Key Algorithms
 
 ### Streak Calculation
+
 ```javascript
 // Pseudocode
 currentStreak = 0
@@ -198,9 +218,11 @@ while (log exists for checkDate) {
 ```
 
 ### Date Handling
+
 All dates stored in `yyyy-mm-dd` format for consistency:
+
 ```javascript
-const today = new Date().toISOString().split('T')[0];
+const today = new Date().toISOString().split("T")[0];
 // Returns: "2026-02-05"
 ```
 
@@ -209,6 +231,7 @@ const today = new Date().toISOString().split('T')[0];
 ## 🎨 Design System
 
 ### Color Palette
+
 - **Primary**: Blue (#3B82F6) - Actions & accents
 - **Success**: Green (#10B981) - Completed
 - **Error**: Red (#EF4444) - Missed/Delete
@@ -216,6 +239,7 @@ const today = new Date().toISOString().split('T')[0];
 - **Text**: Dark (#111827) - Primary text
 
 ### Typography
+
 - **Headers**: 28px, Bold
 - **Body**: 16px, Regular
 - **Labels**: 14px, Medium
@@ -247,6 +271,7 @@ npm run test:coverage # Generate coverage report
 ## 🐛 Troubleshooting
 
 ### "Package cannot be found" Error
+
 ```bash
 # Clear cache and reinstall
 rm -rf node_modules package-lock.json
@@ -254,18 +279,21 @@ npm install
 ```
 
 ### Database Issues
+
 ```bash
 # Reset database (WARNING: deletes all data)
 # Go to Settings > Reset All Data
 ```
 
 ### Metro Bundler Issues
+
 ```bash
 # Clear Metro cache
 npm start -- --reset-cache
 ```
 
 ### Expo Go Version Mismatch
+
 Make sure you're using **Expo Go for SDK 54**. Update from App Store/Play Store if needed.
 
 ---
@@ -273,12 +301,14 @@ Make sure you're using **Expo Go for SDK 54**. Update from App Store/Play Store 
 ## 📝 Development
 
 ### Running in Development
+
 ```bash
 npm start             # Start with QR code
 npm start -- --clear  # Clear cache before starting
 ```
 
 ### Building for Production
+
 ```bash
 # Android APK
 eas build --platform android --profile preview
@@ -292,18 +322,21 @@ eas build --platform ios --profile preview
 ## 🗺 Roadmap
 
 ### v1.1 - Enhancements
+
 - [ ] Dark mode support
 - [ ] Custom reminder times
 - [ ] Habit notes/descriptions
 - [ ] Export data to CSV
 
 ### v1.2 - Advanced Features
+
 - [ ] Habit categories/tags
 - [ ] Custom frequencies (3x/week)
 - [ ] Photo attachments
 - [ ] Habit templates
 
 ### v2.0 - Cloud Features
+
 - [ ] iCloud/Google Drive backup
 - [ ] Multi-device sync
 - [ ] Share progress images
@@ -320,6 +353,7 @@ MIT License - feel free to use this project for personal or commercial purposes.
 ## 🤝 Contributing
 
 Contributions are welcome! Please:
+
 1. Fork the repository
 2. Create a feature branch
 3. Commit your changes
@@ -341,6 +375,7 @@ Contributions are welcome! Please:
 ## 📧 Support
 
 For issues or questions:
+
 - Check the [Expo documentation](https://docs.expo.dev)
 - Review this README
 - Open an issue on GitHub
