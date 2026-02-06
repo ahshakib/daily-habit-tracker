@@ -1,6 +1,7 @@
 /**
  * AddEditHabitModal Component
  * Modal for creating and editing habits with premium design
+ * Supports different goal types: boolean, count, and time
  */
 
 import { useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { COLORS, CONFIG, EMOJIS, GRADIENTS } from '../constants/colors';
+import { COLORS, CONFIG, EMOJIS, GOAL_TYPES, GOAL_TYPE_CONFIG, GRADIENTS } from '../constants/colors';
 import GradientButton from './GradientButton';
 
 export default function AddEditHabitModal({ 
@@ -29,6 +30,8 @@ export default function AddEditHabitModal({
   const [name, setName] = useState('');
   const [selectedEmoji, setSelectedEmoji] = useState('✨');
   const [selectedColor, setSelectedColor] = useState(COLORS.habitColors[0]);
+  const [goalType, setGoalType] = useState(GOAL_TYPES.BOOLEAN);
+  const [goalTarget, setGoalTarget] = useState('1');
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -37,6 +40,8 @@ export default function AddEditHabitModal({
         setName(habit.name || '');
         setSelectedEmoji(habit.emoji || '✨');
         setSelectedColor(habit.color || COLORS.habitColors[0]);
+        setGoalType(habit.goalType || GOAL_TYPES.BOOLEAN);
+        setGoalTarget(String(habit.goalTarget || 1));
       } else {
         resetForm();
       }
@@ -48,6 +53,8 @@ export default function AddEditHabitModal({
     setName('');
     setSelectedEmoji('✨');
     setSelectedColor(COLORS.habitColors[0]);
+    setGoalType(GOAL_TYPES.BOOLEAN);
+    setGoalTarget('1');
     setErrors({});
   };
 
@@ -60,6 +67,15 @@ export default function AddEditHabitModal({
       newErrors.name = 'Habit name is too short';
     } else if (name.trim().length > CONFIG.MAX_HABIT_NAME_LENGTH) {
       newErrors.name = 'Habit name is too long';
+    }
+
+    if (goalType !== GOAL_TYPES.BOOLEAN) {
+      const target = parseInt(goalTarget, 10);
+      if (isNaN(target) || target < 1) {
+        newErrors.goalTarget = 'Please enter a valid target';
+      } else if (target > 1000) {
+        newErrors.goalTarget = 'Target cannot exceed 1000';
+      }
     }
 
     setErrors(newErrors);
@@ -76,6 +92,8 @@ export default function AddEditHabitModal({
       name: name.trim(),
       emoji: selectedEmoji,
       color: selectedColor,
+      goalType,
+      goalTarget: goalType === GOAL_TYPES.BOOLEAN ? 1 : parseInt(goalTarget, 10),
     });
   };
 
@@ -90,7 +108,7 @@ export default function AddEditHabitModal({
           style: 'destructive',
           onPress: () => {
             onDelete(habit.id);
-            onClose(); // Close modal after delete
+            onClose();
           },
         },
       ]
@@ -100,6 +118,31 @@ export default function AddEditHabitModal({
   const handleClose = () => {
     resetForm();
     onClose();
+  };
+
+  const renderGoalTypeButton = (type) => {
+    const config = GOAL_TYPE_CONFIG[type];
+    const isSelected = goalType === type;
+    
+    return (
+      <TouchableOpacity
+        key={type}
+        style={[
+          styles.goalTypeButton,
+          isSelected && styles.goalTypeButtonSelected,
+        ]}
+        onPress={() => setGoalType(type)}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.goalTypeIcon}>{config.icon}</Text>
+        <Text style={[
+          styles.goalTypeLabel,
+          isSelected && styles.goalTypeLabelSelected,
+        ]}>
+          {config.label}
+        </Text>
+      </TouchableOpacity>
+    );
   };
 
   return (
@@ -145,7 +188,7 @@ export default function AddEditHabitModal({
                     errors.name && styles.inputError,
                     { borderColor: name ? COLORS.primary : COLORS.border }
                   ]}
-                  placeholder="e.g., Read 30 mins"
+                  placeholder="e.g., Drink 8 glasses of water"
                   placeholderTextColor={COLORS.textTertiary}
                   value={name}
                   onChangeText={(text) => {
@@ -159,6 +202,51 @@ export default function AddEditHabitModal({
                   <Text style={styles.errorText}>{errors.name}</Text>
                 )}
               </View>
+
+              {/* Goal Type Selector */}
+              <View style={styles.section}>
+                <Text style={styles.label}>Goal Type</Text>
+                <View style={styles.goalTypeContainer}>
+                  {renderGoalTypeButton(GOAL_TYPES.BOOLEAN)}
+                  {renderGoalTypeButton(GOAL_TYPES.COUNT)}
+                  {renderGoalTypeButton(GOAL_TYPES.TIME)}
+                </View>
+              </View>
+
+              {/* Goal Target Input (for Count/Time) */}
+              {goalType !== GOAL_TYPES.BOOLEAN && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>
+                    Target {goalType === GOAL_TYPES.TIME ? '(minutes)' : '(times)'}
+                  </Text>
+                  <View style={styles.targetInputContainer}>
+                    <TextInput
+                      style={[
+                        styles.input,
+                        styles.targetInput,
+                        errors.goalTarget && styles.inputError,
+                      ]}
+                      placeholder={GOAL_TYPE_CONFIG[goalType].placeholder}
+                      placeholderTextColor={COLORS.textTertiary}
+                      value={goalTarget}
+                      onChangeText={(text) => {
+                        setGoalTarget(text.replace(/[^0-9]/g, ''));
+                        if (errors.goalTarget) setErrors({ ...errors, goalTarget: null });
+                      }}
+                      keyboardType="numeric"
+                      maxLength={4}
+                    />
+                    <View style={styles.unitBadge}>
+                      <Text style={styles.unitText}>
+                        {GOAL_TYPE_CONFIG[goalType].unit}
+                      </Text>
+                    </View>
+                  </View>
+                  {errors.goalTarget && (
+                    <Text style={styles.errorText}>{errors.goalTarget}</Text>
+                  )}
+                </View>
+              )}
 
               {/* Emoji Picker */}
               <View style={styles.section}>
@@ -278,7 +366,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   section: {
-    marginBottom: 32,
+    marginBottom: 28,
   },
   label: {
     fontSize: 14,
@@ -305,6 +393,63 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginLeft: 4,
   },
+  // Goal Type Styles
+  goalTypeContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  goalTypeButton: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: COLORS.card,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+  },
+  goalTypeButtonSelected: {
+    borderColor: COLORS.primary,
+    backgroundColor: '#F0FDF4',
+  },
+  goalTypeIcon: {
+    fontSize: 24,
+    marginBottom: 6,
+  },
+  goalTypeLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  goalTypeLabelSelected: {
+    color: COLORS.primary,
+  },
+  // Target Input Styles
+  targetInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  targetInput: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 24,
+    fontWeight: '700',
+  },
+  unitBadge: {
+    backgroundColor: COLORS.card,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  unitText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  // Emoji Grid
   emojiGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -322,12 +467,13 @@ const styles = StyleSheet.create({
   },
   emojiButtonSelected: {
     borderColor: COLORS.primary,
-    backgroundColor: '#F0FDF4', // Light green bg
+    backgroundColor: '#F0FDF4',
     transform: [{ scale: 1.05 }],
   },
   emojiText: {
     fontSize: 24,
   },
+  // Color Grid
   colorGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -344,6 +490,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.text,
     transform: [{ scale: 1.15 }],
   },
+  // Footer
   footer: {
     flexDirection: 'row',
     padding: 24,

@@ -71,9 +71,22 @@ export default function HomeScreen() {
   const handleSaveHabit = async (habitData) => {
     try {
       if (habitData.id) {
-        await editHabit(habitData.id, habitData.name, habitData.emoji, habitData.color);
+        await editHabit(
+          habitData.id, 
+          habitData.name, 
+          habitData.emoji, 
+          habitData.color,
+          habitData.goalType,
+          habitData.goalTarget
+        );
       } else {
-        await addHabit(habitData.name, habitData.emoji, habitData.color);
+        await addHabit(
+          habitData.name, 
+          habitData.emoji, 
+          habitData.color,
+          habitData.goalType,
+          habitData.goalTarget
+        );
       }
       setModalVisible(false);
     } catch (error) {
@@ -138,11 +151,13 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          habits.map((habit) => (
+          habits.map((habit, index) => (
             <HabitCard
               key={habit.id}
               habit={habit}
+              index={index}
               onEdit={() => handleEditHabit(habit)}
+              onDelete={handleDeleteHabit}
             />
           ))
         )}

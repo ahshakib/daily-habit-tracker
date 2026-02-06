@@ -12,13 +12,9 @@
       "bundleIdentifier": "com.dailyhabittracker.app"
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#3B82F6"
-      },
+      "adaptiveIcon": { "backgroundColor": "#3B82F6" },
       "package": "com.dailyhabittracker.app"
     },
-    "plugins": [
-      "expo-router"
-    ]
+    "plugins": ["expo-router"]
   }
 }

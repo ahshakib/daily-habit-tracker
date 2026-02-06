@@ -81,10 +81,50 @@ export const STATUS = {
 };
 
 /**
+ * Goal types for habits
+ */
+export const GOAL_TYPES = {
+  BOOLEAN: 'boolean',  // Simple yes/no check-in
+  COUNT: 'count',      // Count-based (e.g., 8 glasses of water)
+  TIME: 'time',        // Time-based (e.g., 30 minutes of reading)
+};
+
+/**
+ * Goal type labels and units for UI
+ */
+export const GOAL_TYPE_CONFIG = {
+  boolean: {
+    label: 'Yes / No',
+    description: 'Simple check-in',
+    icon: '✅',
+    unit: null,
+  },
+  count: {
+    label: 'Count',
+    description: 'Track a number',
+    icon: '🔢',
+    unit: 'times',
+    placeholder: '8',
+  },
+  time: {
+    label: 'Time',
+    description: 'Track duration',
+    icon: '⏱️',
+    unit: 'minutes',
+    placeholder: '30',
+  },
+};
+
+/**
  * App configuration constants
  */
 export const CONFIG = {
   WEEKLY_DAYS: 7,
+  MONTHLY_DAYS: 30,
   MIN_HABIT_NAME_LENGTH: 1,
   MAX_HABIT_NAME_LENGTH: 50,
+  MAX_NOTE_LENGTH: 200,
+  DEFAULT_STREAK_FREEZES: 2,
+  DEFAULT_GOAL_TARGET: 1,
 };
+
